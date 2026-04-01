@@ -1,0 +1,4 @@
+[tasks.guile]
+quiet = true
+hide = true
+run = "guile main.scm ../inputs/day01.txt"
