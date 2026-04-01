@@ -1,1 +1,28 @@
 experimental_monorepo_root = true
+
+[settings]
+age.key_file = "~/.config/sops/age/keys.txt"
+
+[env]
+AOC_COOKIE_SESSION = { age = "YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSB2MnNrdVNON3FabjA4Wjg3d3NVWlpmVzdZclFBTytGcUNWQmh0WTlTVkY0CnE0eVdlRlNvNzN3UVZlUnB5cHpmNDVKSDNBall1UHlWWnY2eU1GNUVHZ0kKLT4gYFZrOnshdC1ncmVhc2UKQ04zdGN1T0o0U3I3T1FPREZvQnhydwotLS0gVWFQVFZ0d1UxN0pEVmJhQUtTMlNBNjRQWGRXamZ6bXJTNVFCajhKRWw2ZwrucXfPKiORyQO5STGrg4+8PSm3kk1t6dbcb/Z0X3eh/uaeR6vj4WEBu5kRS37IPdxplSuFyxWlES1drrAykcYt5jvQlXQ2sus2gXkcsOXBPswViq2jwxMPOEwHpMB+CsV7Ox80GKGSKL3ENtlosDROgSCEmpUXAXyHQJn2mRb2qViC" }
+
+[tasks.download-inputs]
+description = "download all the inputs for all the years"
+run = '''
+START=2015
+END=$(date '+%Y')
+for year in $(seq ${START} ${END}); do
+    if ! wget --spider -q "https://adventofcode.com/${year}"; then
+        break
+    fi
+    mkdir -p "$year/inputs"
+    for day in $(seq 1 25); do
+        day0=$(printf '%02d' ${day})
+        wget \
+            -O "${year}/inputs/day${day0}.txt" \
+            --header "Cookie: session=${AOC_SESSION_COOKIE}" \
+            "https://adventofcode.com/${year}/day/${day}/input" \
+        && mkdir -p "${year}/day${day0}" || break
+    done
+done
+'''
