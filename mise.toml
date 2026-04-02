@@ -92,10 +92,21 @@ arg "<input>" help="the path to the input file for the day"
 '''
 run = '''
 INPUT=$(realpath --relative-to=$(realpath ${usage_directory}) $(realpath ${usage_input}))
-cat > "${usage_directory}/mise.toml" << EOF
+touch "${usage_directory}/mise.toml"
+cat >> "${usage_directory}/mise.toml" << EOF
 [tasks.guile]
 quiet = true
 hide = true
 run = "guile main.scm ${INPUT}"
+EOF
+
+cat > "${usage_directory}/main.scm" << EOF
+(define (main args)
+  (let ((score1 1)
+        (score2 2))
+    (format #t "score 1 : ~a~%" score1)
+    (format #t "score 2 : ~a~%" score2)))
+
+(main (command-line))
 EOF
 '''
