@@ -4,10 +4,11 @@ experimental_monorepo_root = true
 age.key_file = "~/.config/sops/age/keys.txt"
 
 [env]
-AOC_COOKIE_SESSION = { age = "YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSB2MnNrdVNON3FabjA4Wjg3d3NVWlpmVzdZclFBTytGcUNWQmh0WTlTVkY0CnE0eVdlRlNvNzN3UVZlUnB5cHpmNDVKSDNBall1UHlWWnY2eU1GNUVHZ0kKLT4gYFZrOnshdC1ncmVhc2UKQ04zdGN1T0o0U3I3T1FPREZvQnhydwotLS0gVWFQVFZ0d1UxN0pEVmJhQUtTMlNBNjRQWGRXamZ6bXJTNVFCajhKRWw2ZwrucXfPKiORyQO5STGrg4+8PSm3kk1t6dbcb/Z0X3eh/uaeR6vj4WEBu5kRS37IPdxplSuFyxWlES1drrAykcYt5jvQlXQ2sus2gXkcsOXBPswViq2jwxMPOEwHpMB+CsV7Ox80GKGSKL3ENtlosDROgSCEmpUXAXyHQJn2mRb2qViC" }
+AOC_SESSION_COOKIE = { age = "YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBpZThleStJN0RvWG0rYzczOHRjUnp2c2dPSy94ZDA4SWkzSVN0bmMvY1E0CkxRdC81RW05Z3dFVGxKUWdaOHZlaXl5ZUdZNWs3NE5nSHhyZGtBenFQTEEKLT4gS1gjNFV4Xy1ncmVhc2UKOG5ndUUva3d5aXBzK054UTRPV3NNQ1ozSm94Y1BwcEMyQ1B6YmlEQ2RzZlRYWS9hdTFBM2V4eHhCMWJaRTF1MAo5SStoaTVSMkJCTWcxVm9IZFVHUVdZbDNBV1J0aXo2WQotLS0gbTlRRzQycDhOTkRBWHBoZlliUmZsNk5FQ3ltMTVzcTdpd1ZSMXFYSTA3awqCSa9OPOfcKqp2Y0P5R4BPEYlgfNiE682pkBB7oizQMhfSwlwT56nb6MUaMG7W5m2ZZZ3WTup/VJb0lK5TPRvL/TRDrTI5NIubHl80EaysIa2pZ5INiU5GeIfbA9EE+0a+CQHDzYBOAR2f8yunL4Fpx8UCSe0PWhYGkusF7sKAgTLok96FnzRU48+/P8UYiIKW0wY4Sczws4fGAnJtCUW/" }
 
 [tasks.download-inputs]
 description = "download all the inputs for all the years"
+dir = "{{cwd}}"
 run = '''
 START=2015
 END=$(date '+%Y')
@@ -25,4 +26,76 @@ for year in $(seq ${START} ${END}); do
         && mkdir -p "${year}/day${day0}" || break
     done
 done
+'''
+
+[tasks.download-input]
+description = "download the input file for the given year/day"
+dir = "{{cwd}}"
+usage = '''
+arg "<year>" help="the year to downlaod the input for"
+arg "<day>" help="the day to download the input for"
+'''
+run = '''
+  day0="$(printf '%02d' ${usage_day})"
+  wget \
+    -O "${usage_year}/inputs/day${day0}.txt" \
+    --header "Cookie: session=${AOC_SESSION_COOKIE}" \
+    "https://adventofcode.com/${usage_year}/day/${usage_day}/input"
+'''
+
+[tasks.setup-day]
+description = "setup the directories for a given year/day in a given language"
+usage = '''
+arg "<year>"
+arg "<day>"
+arg "<lang>"
+'''
+run = '''
+DAY0="$(printf '%02d' ${usage_day})"
+DIR="${usage_year}/day${DAY0}"
+INPUT="${usage_year}/inputs/day${DAY0}.txt"
+if [ ! -d ${DIR} ]; then
+  mkdir -p ${DIR}
+fi
+mise run download-input ${usage_year} ${usage_day}
+mise run setup-lang ${DIR} ${INPUT} ${usage_lang}
+'''
+
+[tasks.setup-lang]
+description = "setup the current given directory with the given language"
+usage = '''
+arg "<directory>" help="the directory to setup with the given language"
+arg "<input>" help="the path to the input file for the day"
+arg "<lang>" help="the language environemnt to setup" {
+  choices "guile" "scala"
+}
+'''
+run = '''
+case ${usage_lang} in
+  guile)
+    mise run setup-guile ${usage_directory} ${usage_input}
+    ;;
+  *)
+    echo unknown language to setup : ${usage_lang}
+    exit 1
+    ;;
+esac
+'''
+
+[tasks.setup-guile]
+description = "setup guile dev in the given directory"
+quiet = true
+dir = "{{cwd}}"
+usage = '''
+arg "<directory>" help="the directory to setup with guile"
+arg "<input>" help="the path to the input file for the day"
+'''
+run = '''
+INPUT=$(realpath --relative-to=$(realpath ${usage_directory}) $(realpath ${usage_input}))
+cat > "${usage_directory}/mise.toml" << EOF
+[tasks.guile]
+quiet = true
+hide = true
+run = "guile main.scm ${INPUT}"
+EOF
 '''
