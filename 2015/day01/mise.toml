@@ -1,4 +1,28 @@
 [tasks.guile]
-quiet = true
 hide = true
+output = "keep-order"
 run = "guile main.scm ../inputs/day01.txt"
+
+[tasks.scala]
+hide = true
+output = "keep-order"
+run = "echo ok"
+
+[tasks.haskell]
+hide = true
+output = "keep-order"
+run = "echo ok"
+
+[tasks.go]
+hide = true
+output = "keep-order"
+run = "go run main.go ../inputs/day01.txt"
+
+[tasks.solve]
+hide = true
+run = [
+  { task = "guile" },
+  { task = "scala" },
+  { task = "haskell" },
+  { task = "go" },
+]

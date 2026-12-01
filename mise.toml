@@ -1,4 +1,20 @@
-experimental_monorepo_root = true
+monorepo_root = true
+
+[monorepo]
+config_roots = [
+  "2015/*",
+  "2016/*",
+  "2017/*",
+  "2018/*",
+  "2019/*",
+  "2020/*",
+  "2021/*",
+  "2022/*",
+  "2023/*",
+  "2024/*",
+  "2025/*",
+  "shared",
+]
 
 [settings]
 age.key_file = "~/.config/sops/age/keys.txt"
@@ -118,5 +134,37 @@ cat > "${usage_directory}/main.scm" << EOF
     (format #t "score 2 : ~a~%" score2)))
 
 (main (command-line))
+EOF
+'''
+
+[tasks.setup-go]
+description = "setup go dev for the given directory"
+quiet = true
+dir = "{{config_root}}"
+usage = '''
+arg "<year>" help=""
+arg "<day>" help=""
+'''
+run = '''
+DAY0="$(printf '%02d' ${usage_day})"
+DIR="${usage_year}/day${DAY0}"
+INPUT="${usage_year}/inputs/day${DAY0}.txt"
+INPUT=$(realpath --relative-to=$(realpath ${usage_directory}) $(realpath ${usage_input}))
+MISE_TOML="${DIR}/mise.toml"
+
+if [ ! -e "${MISE_TOML}" ]; then
+  touch "${MISE_TOML}"
+fi
+
+if [ ! mise task info "//${usage_year}/${usage_day}:go" &> /dev/null ]; then
+
+fi
+
+cat >> "${MISE_TOML}" << EOF
+[tasks.go]
+hide = true
+output = "keep-order"
+run = "go run main.go ${INPUT}"
+
 EOF
 '''
