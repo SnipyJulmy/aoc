@@ -1,0 +1,15 @@
+[tasks.bash]
+hide = true
+output = "keep-order"
+run = '''
+#!/usr/bin/env bash
+inputs="../inputs/day01.txt"
+printf "score 1 : "
+echo "$(cat $inputs | sort | uniq -c | sort | tail -3 | awk '{print $2 " *"}' | xargs) 1" | bc
+printf "score 2 : "
+echo "$(cat $inputs | sort | uniq -c | sort | head -3 | awk '{print $2 " *"}' | xargs) 1" | bc
+'''
+
+[tasks.solve]
+hide = true
+run = [{ task = "bash" }]

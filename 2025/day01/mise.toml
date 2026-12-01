@@ -1,6 +1,3 @@
-[tools]
-ghc = "latest"
-
 [tasks.run]
 depends = ["run-haskell"]
 
